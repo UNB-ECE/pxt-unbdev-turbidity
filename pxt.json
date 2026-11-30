@@ -1,0 +1,34 @@
+{
+    "name": "unbdev-turbidity",
+    "version": "0.1.0",
+    "description": "Analog turbidity sensor blocks for UNBdev.board pins and servo headers",
+    "license": "MIT",
+    "dependencies": {
+        "core": "*",
+        "unbdev-board": "github:unb-ece/pxt-unbdev-board#v0.3.0"
+    },
+    "files": [
+        "turbidity.ts",
+        "docs/turbidity.md",
+        "docs/reference/turbidity/create.md",
+        "docs/reference/turbidity/cloudiness.md",
+        "docs/reference/turbidity/reading.md",
+        "docs/reference/turbidity/voltage.md",
+        "docs/reference/turbidity/calibrate.md",
+        "docs/reference/turbidity/reset-calibration.md",
+        "docs/reference/turbidity/last-warning.md",
+        "docs/reference/turbidity/sample-spread.md",
+        "docs/reference/turbidity/clear-reading.md",
+        "docs/reference/turbidity/set-divider-ratio.md"
+    ],
+    "testFiles": [
+        "test.ts"
+    ],
+    "public": true,
+    "supportedTargets": [
+        "microbit"
+    ],
+    "disablesVariants": [
+        "mbdal"
+    ]
+}
