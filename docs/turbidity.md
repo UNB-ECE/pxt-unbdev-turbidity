@@ -46,9 +46,14 @@ Without a divider, clear water reads at the top of the scale (1023) and the
 
 ### Other pins
 
-The create block also offers **P0** and **P2** for a sensor wired to the
-screw terminals. **P0** also carries the micro:bit's sound output, so tones
-and music disturb the reading. **P8** is not offered: it cannot read an
+The board has three servo headers, one each for **P0**, **P1** and **P2**
+(UNB Dev Board Student Guide, Rev 5.2). Each has GND (pin 1), +5V (pin 2)
+and signal (pin 3), so the sensor works in any of them: choose the matching
+pin in the create block and leave that pin's screw terminal empty. The three
+headers share **1 A** of 5V.
+
+**P0** also carries the micro:bit's sound output, so tones and music disturb
+the reading; prefer **P1** or **P2**. **P8** is not offered: it cannot read an
 analog voltage. The same 3.3 V limit applies on every pin.
 
 ## Blocks
@@ -148,14 +153,15 @@ This is the ENGG 1102 turbidity bench test written with the extension
 blocks. The LED grid shows a bar graph of cloudiness; the readings go to the
 Data Viewer every 200 ms.
 
-The A and B labels on the UNB board are swapped: `Button.A` in code is the
-button printed **B**, and `Button.B` is printed **A**.
+On the black **Rev 5.2** board the A and B buttons are labelled correctly.
+On the older green **Rev 4.1** board the labels are swapped: `Button.A` in
+code is the button printed **B**, and `Button.B` is printed **A**.
 
 ```typescript
 const turbiditySensor = UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
 let busy = false
 
-// Code Button.A = printed "B": scroll the current reading
+// Button A: scroll the current reading
 input.onButtonPressed(Button.A, function () {
     if (busy) return
     busy = true
@@ -169,7 +175,7 @@ input.onButtonPressed(Button.A, function () {
     busy = false
 })
 
-// Code Button.B = printed "A": calibrate on clear water
+// Button B: calibrate on clear water
 input.onButtonPressed(Button.B, function () {
     if (busy) return
     busy = true
@@ -223,7 +229,7 @@ divider fitted, use `1.5` in place of `1` in `toMillivolts`.
 
 | Symptom | Check |
 |---|---|
-| Reading near 0 in clear water | The power adapter is on, the cable is in **Servo 2** the right way round, and the **A/D** switch is on **A**. |
+| Reading near 0 in clear water | The power adapter is on, the cable is in the servo header for the pin chosen in the create block, the right way round (black on GND), and the **A/D** switch is on **A**. |
 | Calibration refused | Same as above; the clear-water reading must be at least 300. |
 | Always **at maximum** | Normal without a divider in clear water. Fit the 10k/20k divider. |
 | **noisy** | A loose wire or a poor connection; reseat the cable. Keep music off **P0** if you use it. |
@@ -253,7 +259,7 @@ compiles the pure routing, median, cloudiness, millivolt, and warning tests in
 runs both. Physical behavior remains **pending**
 and must be recorded before this module is described as a supported sensor:
 
-* clear-water, milky-water, and covered-slot readings on the Servo 2 header,
+* clear-water, milky-water, and covered-slot readings on the P1 and P2 servo headers,
   with and without the 10k/20k divider;
 * the measured signal voltage at the pin in clear water, with and without
   the divider;
