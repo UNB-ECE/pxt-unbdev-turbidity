@@ -28,13 +28,13 @@ After import, the **UNBdev.board Turbidity** category provides:
 * **UNBdev.board turbidity sensor on P0 / P1 (Servo 2) / P2** — create an
   instance and its variable.
 * **cloudiness (%)** — 0 % as clear as the calibration water, 100 % no light.
-* **turbidity reading** — the raw median of nine samples, 0 to 1023.
-* **sensor voltage (mV)** — the sensor's output voltage.
-* **calibrate in clear water** and **reset calibration**.
-* **last warning** (advanced) — none, at maximum, noisy, or calibration
+* **raw reading** — the raw median of nine samples, 0 to 1023.
+* **voltage (mV)** — the sensor's output voltage.
+* **zero in clear water** and **reset zero**.
+* **last problem** (advanced) — no problem, reading maxed out, reading unsteady, or measurement
   refused.
-* **sample spread**, **clear-water reading**, **set clear-water reading**,
-  and **set voltage divider ratio** (advanced).
+* **reading spread**, **clear-water reading**, **set clear-water reading**,
+  and **set divider ratio** (advanced).
 
 A typical program:
 
@@ -67,8 +67,8 @@ unbdev-turbidity=github:UNB-ECE/pxt-unbdev-turbidity
 
 The driver is a class whose calibration, divider ratio, and last warning
 belong to one sensor. Each reading is the median of nine samples. The
-defaults (clear reading `1000`, at maximum from `1020`, calibration refused
-below `300`, noisy above a spread of `60`) come from the ENGG 1102 turbidity
+defaults (clear reading `1000`, maxed out from `1020`, zero not saved
+below `300`, unsteady above a spread of `60`) come from the ENGG 1102 turbidity
 sensor bench test; calibrate each sensor in clear water before relying on
 the cloudiness.
 
@@ -86,7 +86,7 @@ behavior remains pending:
 * clear, milky, and covered-slot readings, with and without the divider;
 * the measured signal voltage at the pin;
 * calibration accepted and refused;
-* the at-maximum and noisy warnings, including an unplugged signal wire;
+* the maxed-out and unsteady problems, including an unplugged signal wire;
 * readings on P0 and P2.
 
 Treat the examples as API documentation, not a hardware validation claim.

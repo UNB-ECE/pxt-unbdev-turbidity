@@ -1,4 +1,4 @@
-# Turbidity reading
+# Raw reading
 
 Read the raw value from the turbidity sensor.
 
@@ -14,8 +14,8 @@ UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).reading()
 ## Usage notes
 
 The nine samples are 2 ms apart. The median ignores a single bad sample.
-Each call also records the **sample spread** and updates **last warning**:
-**at maximum** from 1020, **noisy** when the samples spread by more than 60.
+Each call also records the **reading spread** and updates **last problem**:
+**reading maxed out** from 1020, **reading unsteady** when the samples spread by more than 60.
 
 ## Example
 

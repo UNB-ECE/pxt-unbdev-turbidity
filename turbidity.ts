@@ -19,7 +19,7 @@
  */
 //% color=#8D6E63 icon="" block="UNBdev.board Turbidity"
 //% weight=360
-//% groups='["Read", "Calibrate"]'
+//% groups='["Read", "Setup"]'
 namespace UNBdevTurbidity {
     /** UNBdev.board pins that can read an analog voltage. */
     export enum Terminal {
@@ -33,13 +33,13 @@ namespace UNBdevTurbidity {
 
     /** Problem noticed by the last reading or calibration. */
     export enum Warning {
-        //% block="none"
+        //% block="no problem"
         None = 0,
-        //% block="at maximum"
+        //% block="reading maxed out"
         Saturated = 1,
-        //% block="noisy"
+        //% block="reading unsteady"
         Noisy = 2,
-        //% block="calibration refused"
+        //% block="zero not saved"
         CalibrationRefused = 3
     }
 
@@ -148,7 +148,7 @@ namespace UNBdevTurbidity {
 
         /** Read the raw sensor value: the median of nine samples, 0 to 1023. */
         //% blockId=unbdev_turbidity_reading
-        //% block="$this turbidity reading"
+        //% block="$this raw reading"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% group="Read"
         //% weight=85
@@ -167,7 +167,7 @@ namespace UNBdevTurbidity {
 
         /** Read the sensor's output voltage in millivolts. */
         //% blockId=unbdev_turbidity_voltage
-        //% block="$this sensor voltage (mV)"
+        //% block="$this voltage (mV)"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% group="Read"
         //% weight=80
@@ -178,9 +178,9 @@ namespace UNBdevTurbidity {
 
         /** Take a reading in clear water and use it as 0 % cloudiness. */
         //% blockId=unbdev_turbidity_calibrate
-        //% block="calibrate $this in clear water"
+        //% block="zero $this in clear water"
         //% this.shadow=variables_get this.defl=turbiditySensor
-        //% group="Calibrate"
+        //% group="Setup"
         //% weight=50
         //% help=github:unbdev-turbidity/docs/reference/turbidity/calibrate
         calibrateClearWater(): void {
@@ -194,9 +194,9 @@ namespace UNBdevTurbidity {
 
         /** Go back to the default clear-water reading. */
         //% blockId=unbdev_turbidity_reset_calibration
-        //% block="reset $this calibration"
+        //% block="reset $this zero"
         //% this.shadow=variables_get this.defl=turbiditySensor
-        //% group="Calibrate"
+        //% group="Setup"
         //% weight=45
         //% help=github:unbdev-turbidity/docs/reference/turbidity/reset-calibration
         resetCalibration(): void {
@@ -205,7 +205,7 @@ namespace UNBdevTurbidity {
 
         /** The problem noticed by the last reading or calibration. */
         //% blockId=unbdev_turbidity_last_warning
-        //% block="$this last warning"
+        //% block="$this last problem"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% advanced=true
         //% weight=30
@@ -216,7 +216,7 @@ namespace UNBdevTurbidity {
 
         /** Largest minus smallest of the samples in the last reading. */
         //% blockId=unbdev_turbidity_spread
-        //% block="$this sample spread"
+        //% block="$this reading spread"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% advanced=true
         //% weight=25
@@ -238,7 +238,7 @@ namespace UNBdevTurbidity {
 
         /** Set the clear-water reading directly, for a known calibration. */
         //% blockId=unbdev_turbidity_set_clear_reading
-        //% block="$this set clear-water reading to $value"
+        //% block="set $this clear-water reading to $value"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% value.min=1 value.max=1023 value.defl=1000
         //% advanced=true
@@ -251,7 +251,7 @@ namespace UNBdevTurbidity {
 
         /** Set the voltage divider ratio on the signal wire; 1 means none. */
         //% blockId=unbdev_turbidity_set_divider
-        //% block="$this set voltage divider ratio to $ratio"
+        //% block="set $this divider ratio to $ratio"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% ratio.min=1 ratio.max=10 ratio.defl=1.5
         //% advanced=true

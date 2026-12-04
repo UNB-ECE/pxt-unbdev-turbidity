@@ -1,4 +1,4 @@
-# Reset calibration
+# Reset zero
 
 Go back to the default clear-water reading.
 

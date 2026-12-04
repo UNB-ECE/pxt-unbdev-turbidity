@@ -21,8 +21,7 @@ UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).setClearReadi
 
 ## Usage notes
 
-Use **clear-water reading** to show or log the result of **calibrate in
-clear water**. Use **set clear-water reading** when you already know the
+Use **clear-water reading** to show or log the result of **zero in clear water**. Use **set clear-water reading** when you already know the
 number for a sensor, so the program does not need clear water at the start.
 Unlike calibration, setting the value directly is not refused below 300.
 

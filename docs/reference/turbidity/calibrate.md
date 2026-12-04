@@ -1,4 +1,4 @@
-# Calibrate in clear water
+# Zero in clear water
 
 Take a reading in clear water and use it as 0 % cloudiness.
 
@@ -11,7 +11,7 @@ UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).calibrateClea
 Hold the probe in clear tap water, then run this block. If the reading is at
 least 300 it becomes the new clear-water reading. Below 300 it is too low to
 be clear water: the calibration is **refused**, the previous clear reading is
-kept, and **last warning** becomes **calibration refused**. Check the power
+kept, and **last problem** becomes **zero not saved**. Check the power
 adapter, the cable direction, and the **A/D** switch.
 
 Calibrate again after fitting or removing a voltage divider.

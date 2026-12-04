@@ -38,11 +38,11 @@ on the signal wire:
 * **10 kΩ** from the sensor's signal to **S**, and
 * **20 kΩ** from **S** to **GND**.
 
-Then add **set voltage divider ratio to 1.5** so **sensor voltage (mV)**
+Then add **set divider ratio to 1.5** so **voltage (mV)**
 shows the sensor's real voltage, and calibrate again in clear water.
 
 Without a divider, clear water reads at the top of the scale (1023) and the
-**last warning** is **at maximum**.
+**last problem** is **reading maxed out**.
 
 ### Other pins
 
@@ -64,18 +64,18 @@ Open the **UNBdev.board Turbidity** category and place the create block:
   instance and its variable. **P1 (Servo 2)** is the default.
 * **cloudiness (%)** — 0 % as clear as the calibration water, 100 % no light
   at all.
-* **turbidity reading** — the raw reading, 0 to 1023: the median of nine
+* **raw reading** — the raw reading, 0 to 1023: the median of nine
   samples.
-* **sensor voltage (mV)** — the sensor's output voltage, scaled by the
+* **voltage (mV)** — the sensor's output voltage, scaled by the
   divider ratio.
-* **calibrate in clear water** — the current reading becomes 0 % cloudiness.
-* **reset calibration** — back to the default clear-water reading.
-* **last warning** (advanced) — **none**, **at maximum**, **noisy**, or
-  **calibration refused**.
-* **sample spread** (advanced) — how far apart the nine samples were.
+* **zero in clear water** — the current reading becomes 0 % cloudiness.
+* **reset zero** — back to the default clear-water reading.
+* **last problem** (advanced) — **no problem**, **reading maxed out**, **reading unsteady**, or
+  **zero not saved**.
+* **reading spread** (advanced) — how far apart the nine samples were.
 * **clear-water reading** and **set clear-water reading** (advanced) — read
   or set the calibration directly.
-* **set voltage divider ratio** (advanced) — 1 for no divider, 1.5 for the
+* **set divider ratio** (advanced) — 1 for no divider, 1.5 for the
   10k/20k divider.
 
 A typical program shows cloudiness as a bar graph and calibrates when a
@@ -102,13 +102,13 @@ reading takes about 20 ms.
 |---|---|---|
 | Default clear-water reading | `1000` | Typical clear-water reading on 5V without a divider. |
 | At maximum | `1020` or more | The input is pinned at the top of its range. |
-| Calibration refused | below `300` | Too low to be clear water. |
+| Zero not saved | below `300` | Too low to be clear water. |
 | Noisy | spread above `60` | The samples disagree: noise or a loose wire. |
 | Samples | `9` | Median is used. |
 
 These values come from the ENGG 1102 turbidity sensor bench test.
 
-**cloudiness**, **turbidity reading**, and **sensor voltage** each take a new
+**cloudiness**, **raw reading**, and **voltage** each take a new
 reading. To show several values from the *same* reading, read it once and
 convert it yourself, or accept that they are a few milliseconds apart.
 
@@ -125,25 +125,25 @@ without a divider. Calibrate each sensor, and calibrate again after adding a
 divider:
 
 1. Hold the probe in clear tap water.
-2. Run **calibrate in clear water**. That reading becomes 0 %.
+2. Run **zero in clear water**. That reading becomes 0 %.
 3. If the reading is below 300, the calibration is **refused**: the previous
-   clear reading is kept and **last warning** is **calibration refused**.
+   clear reading is kept and **last problem** is **zero not saved**.
    Check the wiring, the power adapter, and the **A/D** switch.
 
-**reset calibration** goes back to 1000.
+**reset zero** goes back to 1000.
 
 ## Warnings
 
-**last warning** reports what the last reading or calibration noticed:
+**last problem** reports what the last reading or calibration noticed:
 
 | Warning | Meaning |
 |---|---|
-| **none** | The reading looks fine. |
-| **at maximum** | The reading is 1020 or more: the input is pinned at the top. Fit the divider. |
-| **noisy** | The nine samples spread by more than 60: a loose wire or electrical noise. |
-| **calibration refused** | The last **calibrate in clear water** read below 300 and was ignored. |
+| **no problem** | The reading looks fine. |
+| **reading maxed out** | The reading is 1020 or more: the input is pinned at the top. Fit the divider. |
+| **reading unsteady** | The nine samples spread by more than 60: a loose wire or electrical noise. |
+| **zero not saved** | The last **zero in clear water** read below 300 and was ignored. |
 
-A reading that is both at maximum and noisy reports **at maximum**. The
+A reading that is both maxed out and unsteady reports **reading maxed out**. The
 readings still return a number when there is a warning; the warning is
 advice for the program, not an error.
 
@@ -223,16 +223,16 @@ divider fitted, use `1.5` in place of `1` in `toMillivolts`.
 2. Stir in a few drops of milk. The bars rise and the mV drops.
 3. Cover the probe slot with a finger or tape. The reading drops sharply.
 4. Unplug the signal wire. The reading jumps around or sits near 0, and
-   **last warning** may be **noisy**: that is what a loose wire looks like.
+   **last problem** may be **reading unsteady**: that is what a loose wire looks like.
 
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
 | Reading near 0 in clear water | The power adapter is on, the cable is in the servo header for the pin chosen in the create block, the right way round (black on GND), and the **A/D** switch is on **A**. |
-| Calibration refused | Same as above; the clear-water reading must be at least 300. |
-| Always **at maximum** | Normal without a divider in clear water. Fit the 10k/20k divider. |
-| **noisy** | A loose wire or a poor connection; reseat the cable. Keep music off **P0** if you use it. |
+| Zero not saved | Same as above; the clear-water reading must be at least 300. |
+| Always **reading maxed out** | Normal without a divider in clear water. Fit the 10k/20k divider. |
+| **reading unsteady** | A loose wire or a poor connection; reseat the cable. Keep music off **P0** if you use it. |
 | Cloudiness above 0 % in clear water | Calibrate in clear water; the default 1000 is only typical. |
 
 ## Provenance
@@ -264,7 +264,7 @@ and must be recorded before this module is described as a supported sensor:
 * the measured signal voltage at the pin in clear water, with and without
   the divider;
 * calibration accepted and refused;
-* the **at maximum** and **noisy** warnings, including an unplugged signal
+* the **reading maxed out** and **reading unsteady** warnings, including an unplugged signal
   wire;
 * readings on P0 and P2 through the screw terminals;
 * the board revision, power adapter, and micro:bit version used.

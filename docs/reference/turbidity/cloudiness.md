@@ -15,8 +15,8 @@ UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).cloudiness()
 
 Cloudiness is `(clear reading - reading) × 100 / clear reading`, clamped to
 0 to 100. Water clearer than the calibration water reads 0 %. The default
-clear reading (1000) is only typical, so run **calibrate in clear water**
-first. Each call takes a new reading and updates **last warning**.
+clear reading (1000) is only typical, so run **zero in clear water**
+first. Each call takes a new reading and updates **last problem**.
 
 ## Example
 

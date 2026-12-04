@@ -1,4 +1,4 @@
-# Sample spread
+# Reading spread
 
 Read how far apart the samples in the last reading were.
 
@@ -14,7 +14,7 @@ UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).sampleSpread(
 ## Usage notes
 
 A steady sensor in still water usually has a small spread. More than 60
-sets **last warning** to **noisy**, which usually means a loose wire. This
+sets **last problem** to **reading unsteady**, which usually means a loose wire. This
 block does not take a new reading.
 
 ## Example
