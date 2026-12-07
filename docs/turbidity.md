@@ -153,10 +153,6 @@ This is the ENGG 1102 turbidity bench test written with the extension
 blocks. The LED grid shows a bar graph of cloudiness; the readings go to the
 Data Viewer every 200 ms.
 
-On the black **Rev 5.2** board the A and B buttons are labelled correctly.
-On the older green **Rev 4.1** board the labels are swapped: `Button.A` in
-code is the button printed **B**, and `Button.B` is printed **A**.
-
 ```typescript
 const turbiditySensor = UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
 let busy = false
