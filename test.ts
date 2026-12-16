@@ -1,6 +1,6 @@
 // Compile-time and pure tests for the turbidity sensor extension. Reading the
 // sensor requires the physical module, so only the pin routing, median and
-// spread, cloudiness, millivolt conversion, and warnings are covered here.
+// spread, cloudiness, millivolt conversion, and problems are covered here.
 // `pxt test` compiles this file but does not execute it;
 // `node scripts/run-asserts.cjs` runs the assertions (CI does both).
 
@@ -25,11 +25,11 @@ control.assert(UNBdevTurbidity.medianOf([4, 1, 3, 2]) == 3, "Turbidity median ev
 const samples = [9, 3, 6]
 UNBdevTurbidity.medianOf(samples)
 control.assert(samples[0] == 3 && samples[1] == 6 && samples[2] == 9, "Turbidity median sorts in place")
-// Nine identical samples have no spread and no warning.
+// Nine identical samples have no spread and no problem.
 control.assert(UNBdevTurbidity.spreadOf([700, 700, 700, 700, 700, 700, 700, 700, 700]) == 0,
     "Turbidity steady spread")
 
-// Cloudiness: 0 % at the clear reading, 100 % at 0 V, clamped.
+// Cloudiness: 0 % at the clear-water reading, 100 % at 0 V, clamped.
 const CLEAR = UNBdevTurbidity.DEFAULT_CLEAR_READING
 control.assert(UNBdevTurbidity.cloudinessFromReading(CLEAR, CLEAR) == 0, "Turbidity clear")
 control.assert(UNBdevTurbidity.cloudinessFromReading(500, CLEAR) == 50, "Turbidity half")
@@ -49,34 +49,34 @@ control.assert(UNBdevTurbidity.toMillivolts(1023, 1.5) == 4950, "Turbidity divid
 control.assert(UNBdevTurbidity.toMillivolts(840, 1) == 2710, "Turbidity bench example mV")
 control.assert(UNBdevTurbidity.toMillivolts(512, 1.5) == 2477, "Turbidity mid-scale divider mV")
 
-// Warnings: at maximum takes priority over noisy.
+// Problems: at maximum takes priority over noisy.
 const SAT = UNBdevTurbidity.SATURATED_READING
 const NOISY = UNBdevTurbidity.NOISY_SPREAD
-control.assert(UNBdevTurbidity.warningFor(500, 0) == UNBdevTurbidity.Warning.None,
-    "Turbidity no warning")
-control.assert(UNBdevTurbidity.warningFor(SAT, 0) == UNBdevTurbidity.Warning.Saturated,
+control.assert(UNBdevTurbidity.problemFor(500, 0) == UNBdevTurbidity.Problem.None,
+    "Turbidity no problem")
+control.assert(UNBdevTurbidity.problemFor(SAT, 0) == UNBdevTurbidity.Problem.MaxedOut,
     "Turbidity at maximum")
-control.assert(UNBdevTurbidity.warningFor(SAT - 1, 0) == UNBdevTurbidity.Warning.None,
+control.assert(UNBdevTurbidity.problemFor(SAT - 1, 0) == UNBdevTurbidity.Problem.None,
     "Turbidity just below maximum")
-control.assert(UNBdevTurbidity.warningFor(500, NOISY) == UNBdevTurbidity.Warning.None,
+control.assert(UNBdevTurbidity.problemFor(500, NOISY) == UNBdevTurbidity.Problem.None,
     "Turbidity spread at limit")
-control.assert(UNBdevTurbidity.warningFor(500, NOISY + 1) == UNBdevTurbidity.Warning.Noisy,
+control.assert(UNBdevTurbidity.problemFor(500, NOISY + 1) == UNBdevTurbidity.Problem.Unsteady,
     "Turbidity noisy")
-control.assert(UNBdevTurbidity.warningFor(SAT, NOISY + 1) == UNBdevTurbidity.Warning.Saturated,
+control.assert(UNBdevTurbidity.problemFor(SAT, NOISY + 1) == UNBdevTurbidity.Problem.MaxedOut,
     "Turbidity maximum before noisy")
 
 // Compile the public API without performing hardware I/O.
 if (false) {
     const turbiditySensor = UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
     turbiditySensor.setDividerRatio(1.5)
-    turbiditySensor.setClearReading(930)
-    turbiditySensor.calibrateClearWater()
-    if (turbiditySensor.lastWarning() == UNBdevTurbidity.Warning.CalibrationRefused) {
-        turbiditySensor.resetCalibration()
+    turbiditySensor.setClearWaterReading(930)
+    turbiditySensor.zeroInClearWater()
+    if (turbiditySensor.lastProblem() == UNBdevTurbidity.Problem.ZeroNotSaved) {
+        turbiditySensor.resetZero()
     }
     const cloudy = turbiditySensor.cloudiness()
     const raw = turbiditySensor.reading()
     const mv = turbiditySensor.voltage()
-    basic.showNumber(cloudy + raw + mv + turbiditySensor.sampleSpread()
-        + turbiditySensor.clearReading())
+    basic.showNumber(cloudy + raw + mv + turbiditySensor.readingSpread()
+        + turbiditySensor.clearWaterReading())
 }

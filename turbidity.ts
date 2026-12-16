@@ -13,34 +13,52 @@
  * keeps it in range; set the divider ratio to 1.5 when it is fitted.
  *
  * The reading method (median of 9 samples), the default calibration, and the
- * warning limits come from the ENGG 1102 turbidity sensor bench test.
+ * problem limits come from the ENGG 1102 turbidity sensor bench test.
  * Physical behavior remains pending verification against the board; see
  * docs/turbidity.md for the acceptance gate.
  */
 //% color=#8D6E63 icon="" block="UNBdev.board Turbidity"
 //% weight=360
-//% groups='["Read", "Setup"]'
+//% groups='["Read", "Setup", "Check"]'
 namespace UNBdevTurbidity {
     /** UNBdev.board pins that can read an analog voltage. */
     export enum Terminal {
         //% block="P0"
         P0 = 0,
-        //% block="P1 (Servo 2)"
+        //% block="P1"
         P1 = 1,
         //% block="P2"
         P2 = 2
     }
 
     /** Problem noticed by the last reading or calibration. */
-    export enum Warning {
+    export enum Problem {
         //% block="no problem"
+        //% blockIdentity=UNBdevTurbidity.problem
         None = 0,
         //% block="reading maxed out"
-        Saturated = 1,
+        //% blockIdentity=UNBdevTurbidity.problem
+        MaxedOut = 1,
         //% block="reading unsteady"
-        Noisy = 2,
+        //% blockIdentity=UNBdevTurbidity.problem
+        Unsteady = 2,
         //% block="zero not saved"
-        CalibrationRefused = 3
+        //% blockIdentity=UNBdevTurbidity.problem
+        ZeroNotSaved = 3
+    }
+
+    /**
+     * A problem, to compare with last problem.
+     * @param value the problem, eg: UNBdevTurbidity.Problem.None
+     */
+    //% blockId=unbdev_turbidity_problem
+    //% block="$value"
+    //% shim=TD_ID
+    //% group="Check"
+    //% weight=29
+    //% help=github:unbdev-turbidity/docs/reference/turbidity/problem
+    export function problem(value: Problem): Problem {
+        return value
     }
 
     /** Typical clear-water reading on 5V without a divider. */
@@ -91,12 +109,12 @@ namespace UNBdevTurbidity {
 
     /**
      * Cloudiness in percent: 0 % is as clear as the calibration water, 100 %
-     * is no light at all (0 V). Readings above the clear reading give 0 %.
+     * is no light at all (0 V). Readings above the clear-water reading give 0 %.
      */
     //% blockHidden=true
-    export function cloudinessFromReading(reading: number, clearReading: number): number {
-        if (clearReading <= 0) return 0
-        const percent = Math.round((clearReading - reading) * 100 / clearReading)
+    export function cloudinessFromReading(reading: number, clearWaterReading: number): number {
+        if (clearWaterReading <= 0) return 0
+        const percent = Math.round((clearWaterReading - reading) * 100 / clearWaterReading)
         return Math.constrain(percent, 0, 100)
     }
 
@@ -109,19 +127,19 @@ namespace UNBdevTurbidity {
         return Math.round(reading * SUPPLY_MV * dividerRatio / MAX_READING)
     }
 
-    /** The warning for a reading: at maximum first, then noisy. */
+    /** The problem for a reading: at maximum first, then noisy. */
     //% blockHidden=true
-    export function warningFor(reading: number, spread: number): Warning {
-        if (reading >= SATURATED_READING) return Warning.Saturated
-        if (spread > NOISY_SPREAD) return Warning.Noisy
-        return Warning.None
+    export function problemFor(reading: number, spread: number): Problem {
+        if (reading >= SATURATED_READING) return Problem.MaxedOut
+        if (spread > NOISY_SPREAD) return Problem.Unsteady
+        return Problem.None
     }
 
     /**
      * One turbidity sensor on a selected UNBdev.board pin.
      *
      * Create it with `createTurbiditySensor`. Each reading takes the median
-     * of nine samples; the calibration, divider ratio, and last warning belong
+     * of nine samples; the calibration, divider ratio, and last problem belong
      * to this instance.
      */
     export class TurbiditySensor {
@@ -129,7 +147,7 @@ namespace UNBdevTurbidity {
         private clear = DEFAULT_CLEAR_READING
         private dividerRatio = 1
         private spread = 0
-        private warning = Warning.None
+        private problem = Problem.None
 
         constructor(terminal: Terminal) {
             this.pin = pinFor(terminal)
@@ -161,7 +179,7 @@ namespace UNBdevTurbidity {
             }
             this.spread = spreadOf(values)
             const value = medianOf(values)
-            this.warning = warningFor(value, this.spread)
+            this.problem = problemFor(value, this.spread)
             return value
         }
 
@@ -177,74 +195,74 @@ namespace UNBdevTurbidity {
         }
 
         /** Take a reading in clear water and use it as 0 % cloudiness. */
-        //% blockId=unbdev_turbidity_calibrate
+        //% blockId=unbdev_turbidity_zero_in_clear_water
         //% block="zero $this in clear water"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% group="Setup"
         //% weight=50
-        //% help=github:unbdev-turbidity/docs/reference/turbidity/calibrate
-        calibrateClearWater(): void {
+        //% help=github:unbdev-turbidity/docs/reference/turbidity/zero-in-clear-water
+        zeroInClearWater(): void {
             const value = this.reading()
             if (value < MIN_CLEAR_READING) {
-                this.warning = Warning.CalibrationRefused
+                this.problem = Problem.ZeroNotSaved
                 return
             }
             this.clear = value
         }
 
         /** Go back to the default clear-water reading. */
-        //% blockId=unbdev_turbidity_reset_calibration
+        //% blockId=unbdev_turbidity_reset_zero
         //% block="reset $this zero"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% group="Setup"
         //% weight=45
-        //% help=github:unbdev-turbidity/docs/reference/turbidity/reset-calibration
-        resetCalibration(): void {
+        //% help=github:unbdev-turbidity/docs/reference/turbidity/reset-zero
+        resetZero(): void {
             this.clear = DEFAULT_CLEAR_READING
         }
 
         /** The problem noticed by the last reading or calibration. */
-        //% blockId=unbdev_turbidity_last_warning
+        //% blockId=unbdev_turbidity_last_problem
         //% block="$this last problem"
         //% this.shadow=variables_get this.defl=turbiditySensor
-        //% advanced=true
+        //% group="Check"
         //% weight=30
-        //% help=github:unbdev-turbidity/docs/reference/turbidity/last-warning
-        lastWarning(): Warning {
-            return this.warning
+        //% help=github:unbdev-turbidity/docs/reference/turbidity/last-problem
+        lastProblem(): Problem {
+            return this.problem
         }
 
         /** Largest minus smallest of the samples in the last reading. */
-        //% blockId=unbdev_turbidity_spread
+        //% blockId=unbdev_turbidity_reading_spread
         //% block="$this reading spread"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% advanced=true
         //% weight=25
-        //% help=github:unbdev-turbidity/docs/reference/turbidity/sample-spread
-        sampleSpread(): number {
+        //% help=github:unbdev-turbidity/docs/reference/turbidity/reading-spread
+        readingSpread(): number {
             return this.spread
         }
 
         /** The raw reading currently used as 0 % cloudiness. */
-        //% blockId=unbdev_turbidity_clear_reading
+        //% blockId=unbdev_turbidity_clear_water_reading
         //% block="$this clear-water reading"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% advanced=true
         //% weight=22
-        //% help=github:unbdev-turbidity/docs/reference/turbidity/clear-reading
-        clearReading(): number {
+        //% help=github:unbdev-turbidity/docs/reference/turbidity/clear-water-reading
+        clearWaterReading(): number {
             return this.clear
         }
 
         /** Set the clear-water reading directly, for a known calibration. */
-        //% blockId=unbdev_turbidity_set_clear_reading
+        //% blockId=unbdev_turbidity_set_clear_water_reading
         //% block="set $this clear-water reading to $value"
         //% this.shadow=variables_get this.defl=turbiditySensor
         //% value.min=1 value.max=1023 value.defl=1000
         //% advanced=true
         //% weight=20
-        //% help=github:unbdev-turbidity/docs/reference/turbidity/clear-reading
-        setClearReading(value: number): void {
+        //% help=github:unbdev-turbidity/docs/reference/turbidity/clear-water-reading
+        setClearWaterReading(value: number): void {
             if (value < 1 || value > MAX_READING) return
             this.clear = value
         }

@@ -3,7 +3,7 @@
 Read how far apart the samples in the last reading were.
 
 ```sig
-UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).sampleSpread()
+UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).readingSpread()
 ```
 
 ## Returns
@@ -23,7 +23,7 @@ block does not take a new reading.
 let turbiditySensor = UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
 basic.forever(function () {
     serial.writeValue("raw", turbiditySensor.reading())
-    serial.writeValue("spread", turbiditySensor.sampleSpread())
+    serial.writeValue("spread", turbiditySensor.readingSpread())
     basic.pause(200)
 })
 ```

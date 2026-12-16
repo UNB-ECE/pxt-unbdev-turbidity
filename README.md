@@ -25,14 +25,14 @@ Extensions dialog. The package declares:
 
 After import, the **UNBdev.board Turbidity** category provides:
 
-* **UNBdev.board turbidity sensor on P0 / P1 (Servo 2) / P2** — create an
+* **UNBdev.board turbidity sensor on P0 / P1 / P2** — create an
   instance and its variable.
 * **cloudiness (%)** — 0 % as clear as the calibration water, 100 % no light.
 * **raw reading** — the raw median of nine samples, 0 to 1023.
 * **voltage (mV)** — the sensor's output voltage.
 * **zero in clear water** and **reset zero**.
-* **last problem** (advanced) — no problem, reading maxed out, reading unsteady, or measurement
-  refused.
+* **last problem** — no problem, reading maxed out, reading unsteady, or zero not saved.
+* **problem** — a problem value (such as **no problem**) to compare with **last problem**.
 * **reading spread**, **clear-water reading**, **set clear-water reading**,
   and **set divider ratio** (advanced).
 
@@ -41,7 +41,7 @@ A typical program:
 ```blocks
 let turbiditySensor = UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
 input.onButtonPressed(Button.B, function () {
-    turbiditySensor.calibrateClearWater()
+    turbiditySensor.zeroInClearWater()
 })
 basic.forever(function () {
     led.plotBarGraph(turbiditySensor.cloudiness(), 100)
@@ -65,7 +65,7 @@ unbdev-turbidity=github:UNB-ECE/pxt-unbdev-turbidity
 
 ## Context
 
-The driver is a class whose calibration, divider ratio, and last warning
+The driver is a class whose calibration, divider ratio, and last problem
 belong to one sensor. Each reading is the median of nine samples. The
 defaults (clear reading `1000`, maxed out from `1020`, zero not saved
 below `300`, unsteady above a spread of `60`) come from the ENGG 1102 turbidity
@@ -73,12 +73,12 @@ sensor bench test; calibrate each sensor in clear water before relying on
 the cloudiness.
 
 See [the turbidity guide](docs/turbidity.md) for wiring, the divider,
-calibration, warnings, the bench test program, troubleshooting, and the
+calibration, problems, the bench test program, troubleshooting, and the
 physical verification list.
 
 ## Verification status
 
-The extension and its routing, median, cloudiness, millivolt, and warning
+The extension and its routing, median, cloudiness, millivolt, and problem
 tests compile with `pxt test`. That only type-checks `test.ts`, so
 `npm run asserts` (also run in CI) executes its assertions in Node. Physical
 behavior remains pending:

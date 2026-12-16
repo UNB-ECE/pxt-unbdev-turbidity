@@ -3,7 +3,7 @@
 Read the problem noticed by the last reading or calibration.
 
 ```sig
-UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).lastWarning()
+UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).lastProblem()
 ```
 
 ## Returns
@@ -19,8 +19,8 @@ UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).lastWarning()
 ## Usage notes
 
 A reading that is both maxed out and unsteady reports **reading maxed out**. Readings
-still return a number when there is a warning; the warning is advice for the
-program, not an error. Every reading replaces the previous warning.
+still return a number when there is a problem; the problem is advice for the
+program, not an error. Every reading replaces the previous problem.
 
 ## Example
 
@@ -28,9 +28,9 @@ program, not an error. Every reading replaces the previous warning.
 let turbiditySensor = UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
 basic.forever(function () {
     let cloudy = turbiditySensor.cloudiness()
-    if (turbiditySensor.lastWarning() == UNBdevTurbidity.Warning.Saturated) {
+    if (turbiditySensor.lastProblem() == UNBdevTurbidity.Problem.MaxedOut) {
         basic.showString("MAX")
-    } else if (turbiditySensor.lastWarning() == UNBdevTurbidity.Warning.Noisy) {
+    } else if (turbiditySensor.lastProblem() == UNBdevTurbidity.Problem.Unsteady) {
         basic.showString("NOISY")
     } else {
         led.plotBarGraph(cloudy, 100)

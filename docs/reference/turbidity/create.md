@@ -8,7 +8,7 @@ UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
 
 ## Parameters
 
-* **terminal**: The pin the sensor's signal wire is on: **P1 (Servo 2)**,
+* **terminal**: The pin the sensor's signal wire is on: **P1** (the Servo 2 header),
   the default, or **P0** / **P2** for a sensor wired to the screw terminals.
 
 ## Usage notes

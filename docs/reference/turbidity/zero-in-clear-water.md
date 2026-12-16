@@ -3,14 +3,14 @@
 Take a reading in clear water and use it as 0 % cloudiness.
 
 ```sig
-UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).calibrateClearWater()
+UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).zeroInClearWater()
 ```
 
 ## Usage notes
 
 Hold the probe in clear tap water, then run this block. If the reading is at
 least 300 it becomes the new clear-water reading. Below 300 it is too low to
-be clear water: the calibration is **refused**, the previous clear reading is
+be clear water: the calibration is **refused**, the previous clear-water reading is
 kept, and **last problem** becomes **zero not saved**. Check the power
 adapter, the cable direction, and the **A/D** switch.
 
@@ -24,8 +24,8 @@ identified board. This example describes the implemented API.
 ```blocks
 let turbiditySensor = UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
 input.onButtonPressed(Button.B, function () {
-    turbiditySensor.calibrateClearWater()
-    if (turbiditySensor.lastWarning() == UNBdevTurbidity.Warning.CalibrationRefused) {
+    turbiditySensor.zeroInClearWater()
+    if (turbiditySensor.lastProblem() == UNBdevTurbidity.Problem.ZeroNotSaved) {
         basic.showIcon(IconNames.No)
     } else {
         basic.showIcon(IconNames.Yes)

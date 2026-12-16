@@ -3,7 +3,7 @@
 Go back to the default clear-water reading.
 
 ```sig
-UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).resetCalibration()
+UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).resetZero()
 ```
 
 ## Usage notes
@@ -16,7 +16,7 @@ without a divider. Use this block to undo a bad calibration.
 ```blocks
 let turbiditySensor = UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
 input.onButtonPressed(Button.AB, function () {
-    turbiditySensor.resetCalibration()
+    turbiditySensor.resetZero()
     music.playTone(Note.G5, music.beat(BeatFraction.Eighth))
 })
 ```

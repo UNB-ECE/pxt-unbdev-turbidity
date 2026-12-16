@@ -3,11 +3,11 @@
 Read or set the raw reading used as 0 % cloudiness.
 
 ```sig
-UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).clearReading()
+UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).clearWaterReading()
 ```
 
 ```sig
-UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).setClearReading(1000)
+UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1).setClearWaterReading(1000)
 ```
 
 ## Parameters
@@ -29,9 +29,9 @@ Unlike calibration, setting the value directly is not refused below 300.
 
 ```blocks
 let turbiditySensor = UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
-turbiditySensor.setClearReading(930)
+turbiditySensor.setClearWaterReading(930)
 input.onButtonPressed(Button.A, function () {
-    basic.showNumber(turbiditySensor.clearReading())
+    basic.showNumber(turbiditySensor.clearWaterReading())
 })
 ```
 

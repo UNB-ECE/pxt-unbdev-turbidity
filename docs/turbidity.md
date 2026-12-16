@@ -60,8 +60,8 @@ analog voltage. The same 3.3 V limit applies on every pin.
 
 Open the **UNBdev.board Turbidity** category and place the create block:
 
-* **UNBdev.board turbidity sensor on P0 / P1 (Servo 2) / P2** — creates an
-  instance and its variable. **P1 (Servo 2)** is the default.
+* **UNBdev.board turbidity sensor on P0 / P1 / P2** — creates an
+  instance and its variable. **P1** (the Servo 2 header) is the default.
 * **cloudiness (%)** — 0 % as clear as the calibration water, 100 % no light
   at all.
 * **raw reading** — the raw reading, 0 to 1023: the median of nine
@@ -70,8 +70,9 @@ Open the **UNBdev.board Turbidity** category and place the create block:
   divider ratio.
 * **zero in clear water** — the current reading becomes 0 % cloudiness.
 * **reset zero** — back to the default clear-water reading.
-* **last problem** (advanced) — **no problem**, **reading maxed out**, **reading unsteady**, or
+* **last problem** — **no problem**, **reading maxed out**, **reading unsteady**, or
   **zero not saved**.
+* **problem** — a problem value (such as **no problem**) to compare with **last problem**.
 * **reading spread** (advanced) — how far apart the nine samples were.
 * **clear-water reading** and **set clear-water reading** (advanced) — read
   or set the calibration directly.
@@ -84,7 +85,7 @@ button is pressed:
 ```blocks
 let turbiditySensor = UNBdevTurbidity.createTurbiditySensor(UNBdevTurbidity.Terminal.P1)
 input.onButtonPressed(Button.B, function () {
-    turbiditySensor.calibrateClearWater()
+    turbiditySensor.zeroInClearWater()
 })
 basic.forever(function () {
     led.plotBarGraph(turbiditySensor.cloudiness(), 100)
@@ -117,26 +118,26 @@ convert it yourself, or accept that they are a few milliseconds apart.
 Cloudiness is measured against a clear-water reading:
 
 ```
-cloudiness % = (clear reading - reading) × 100 / clear reading
+cloudiness % = (clear-water reading - reading) × 100 / clear-water reading
 ```
 
-clamped to 0 to 100. The default clear reading (1000) suits a sensor on 5V
+clamped to 0 to 100. The default clear-water reading (1000) suits a sensor on 5V
 without a divider. Calibrate each sensor, and calibrate again after adding a
 divider:
 
 1. Hold the probe in clear tap water.
 2. Run **zero in clear water**. That reading becomes 0 %.
 3. If the reading is below 300, the calibration is **refused**: the previous
-   clear reading is kept and **last problem** is **zero not saved**.
+   clear-water reading is kept and **last problem** is **zero not saved**.
    Check the wiring, the power adapter, and the **A/D** switch.
 
 **reset zero** goes back to 1000.
 
-## Warnings
+## Problems
 
 **last problem** reports what the last reading or calibration noticed:
 
-| Warning | Meaning |
+| Problem | Meaning |
 |---|---|
 | **no problem** | The reading looks fine. |
 | **reading maxed out** | The reading is 1020 or more: the input is pinned at the top. Fit the divider. |
@@ -144,7 +145,7 @@ divider:
 | **zero not saved** | The last **zero in clear water** read below 300 and was ignored. |
 
 A reading that is both maxed out and unsteady reports **reading maxed out**. The
-readings still return a number when there is a warning; the warning is
+readings still return a number when there is a problem; the problem is
 advice for the program, not an error.
 
 ## Example: bench test
@@ -163,10 +164,10 @@ input.onButtonPressed(Button.A, function () {
     busy = true
     const raw = turbiditySensor.reading()
     let text = "" + UNBdevTurbidity.toMillivolts(raw, 1) + "mV "
-        + UNBdevTurbidity.cloudinessFromReading(raw, turbiditySensor.clearReading()) + "%"
-    const warning = turbiditySensor.lastWarning()
-    if (warning == UNBdevTurbidity.Warning.Saturated) text += " MAX"
-    if (warning == UNBdevTurbidity.Warning.Noisy) text += " NOISY"
+        + UNBdevTurbidity.cloudinessFromReading(raw, turbiditySensor.clearWaterReading()) + "%"
+    const problem = turbiditySensor.lastProblem()
+    if (problem == UNBdevTurbidity.Problem.MaxedOut) text += " MAX"
+    if (problem == UNBdevTurbidity.Problem.Unsteady) text += " NOISY"
     basic.showString(text)
     busy = false
 })
@@ -176,14 +177,14 @@ input.onButtonPressed(Button.B, function () {
     if (busy) return
     busy = true
     basic.showString("C")
-    turbiditySensor.calibrateClearWater()
-    if (turbiditySensor.lastWarning() == UNBdevTurbidity.Warning.CalibrationRefused) {
+    turbiditySensor.zeroInClearWater()
+    if (turbiditySensor.lastProblem() == UNBdevTurbidity.Problem.ZeroNotSaved) {
         music.playTone(Note.C, music.beat(BeatFraction.Whole))
         basic.showString("LOW")
     } else {
         music.playTone(Note.C5, music.beat(BeatFraction.Eighth))
         music.playTone(Note.G5, music.beat(BeatFraction.Quarter))
-        basic.showString("OK " + turbiditySensor.clearReading())
+        basic.showString("OK " + turbiditySensor.clearWaterReading())
     }
     busy = false
 })
@@ -191,7 +192,7 @@ input.onButtonPressed(Button.B, function () {
 // Both buttons: back to the default calibration
 input.onButtonPressed(Button.AB, function () {
     if (busy) return
-    turbiditySensor.resetCalibration()
+    turbiditySensor.resetZero()
     music.playTone(Note.G5, music.beat(BeatFraction.Eighth))
 })
 
@@ -199,11 +200,11 @@ music.setVolume(120)
 basic.showString("T")
 basic.forever(function () {
     const raw = turbiditySensor.reading()
-    const cloudy = UNBdevTurbidity.cloudinessFromReading(raw, turbiditySensor.clearReading())
+    const cloudy = UNBdevTurbidity.cloudinessFromReading(raw, turbiditySensor.clearWaterReading())
     serial.writeValue("raw", raw)
     serial.writeValue("mV", UNBdevTurbidity.toMillivolts(raw, 1))
     serial.writeValue("cloudy", cloudy)
-    serial.writeValue("spread", turbiditySensor.sampleSpread())
+    serial.writeValue("spread", turbiditySensor.readingSpread())
     if (!busy) led.plotBarGraph(cloudy, 100)
     basic.pause(200)
 })
@@ -234,14 +235,14 @@ divider fitted, use `1.5` in place of `1` in `toMillivolts`.
 ## Provenance
 
 Written for UNB-ECE. The wiring, the divider recommendation, the median of
-nine samples, the default calibration, the warning limits, the bench test,
+nine samples, the default calibration, the problem limits, the bench test,
 and the troubleshooting list come from the ENGG 1102 turbidity sensor bench
 test in `unb-tutorials`. The extension adds:
 
-* a class whose calibration, divider ratio, and last warning belong to one
+* a class whose calibration, divider ratio, and last problem belong to one
   sensor;
 * a pin choice limited to the analog-capable UNBdev.board pins;
-* explicit warning values in place of text on the LED display;
+* explicit problem values in place of text on the LED display;
 * a guard against a zero clear-water reading;
 * block, namespace, documentation, and test names that use UNBdev.board
   terminology.
@@ -250,7 +251,7 @@ test in `unb-tutorials`. The extension adds:
 
 The block and TypeScript APIs compile against the micro:bit MakeCode target
 with `unbdev-board` v0.3.0, which limits projects to micro:bit V2. `pxt test`
-compiles the pure routing, median, cloudiness, millivolt, and warning tests in
+compiles the pure routing, median, cloudiness, millivolt, and problem tests in
 `test.ts`, and `scripts/run-asserts.cjs` executes their assertions in Node; CI
 runs both. Physical behavior remains **pending**
 and must be recorded before this module is described as a supported sensor:
@@ -260,7 +261,7 @@ and must be recorded before this module is described as a supported sensor:
 * the measured signal voltage at the pin in clear water, with and without
   the divider;
 * calibration accepted and refused;
-* the **reading maxed out** and **reading unsteady** warnings, including an unplugged signal
+* the **reading maxed out** and **reading unsteady** problems, including an unplugged signal
   wire;
 * readings on P0 and P2 through the screw terminals;
 * the board revision, power adapter, and micro:bit version used.

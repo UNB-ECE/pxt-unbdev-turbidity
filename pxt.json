@@ -1,6 +1,6 @@
 {
     "name": "unbdev-turbidity",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Analog turbidity sensor blocks for UNBdev.board pins and servo headers",
     "license": "MIT",
     "dependencies": {
@@ -14,11 +14,12 @@
         "docs/reference/turbidity/cloudiness.md",
         "docs/reference/turbidity/reading.md",
         "docs/reference/turbidity/voltage.md",
-        "docs/reference/turbidity/calibrate.md",
-        "docs/reference/turbidity/reset-calibration.md",
-        "docs/reference/turbidity/last-warning.md",
-        "docs/reference/turbidity/sample-spread.md",
-        "docs/reference/turbidity/clear-reading.md",
+        "docs/reference/turbidity/zero-in-clear-water.md",
+        "docs/reference/turbidity/reset-zero.md",
+        "docs/reference/turbidity/last-problem.md",
+        "docs/reference/turbidity/problem.md",
+        "docs/reference/turbidity/reading-spread.md",
+        "docs/reference/turbidity/clear-water-reading.md",
         "docs/reference/turbidity/set-divider-ratio.md"
     ],
     "testFiles": [
